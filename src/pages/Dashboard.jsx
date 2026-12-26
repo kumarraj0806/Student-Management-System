@@ -1,9 +1,15 @@
-import { Users, UserPlus, BookOpen, GraduationCap } from "lucide-react";
+import {
+  Users,
+  UserPlus,
+  BookOpen,
+  GraduationCap,
+} from "lucide-react";
+
 import StatCard from "../components/StatCard";
 
 function Dashboard() {
   return (
-    <main className="dashboard">
+    <section className="dashboard">
       <div className="section-heading">
         <h2>Dashboard Overview</h2>
         <p>Monitor and manage student information.</p>
@@ -38,7 +44,17 @@ function Dashboard() {
           color="#ea580c"
         />
       </div>
-    </main>
+
+      <div className="recent-section">
+        <h3>Recent Registrations</h3>
+
+        <div className="empty-state">
+          <Users size={42} />
+          <h3>No recent registrations</h3>
+          <p>Newly registered students will appear here.</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
