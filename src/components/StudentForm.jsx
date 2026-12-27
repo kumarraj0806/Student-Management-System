@@ -4,7 +4,11 @@ import {
   GraduationCap,
   UserPlus,
   RotateCcw,
+  AlertCircle,
 } from "lucide-react";
+
+import FormField from "./FormField";
+import { validateStudent } from "../utils/validation";
 
 const initialForm = {
   fullName: "",
@@ -32,6 +36,7 @@ const departments = [
 
 function StudentForm({ onSubmit }) {
   const [formData, setFormData] = useState(initialForm);
+  const [errors, setErrors] = useState({});
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -40,25 +45,83 @@ function StudentForm({ onSubmit }) {
       ...previous,
       [name]: value,
     }));
+
+    setErrors((previous) => ({
+      ...previous,
+      [name]: "",
+    }));
   }
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    onSubmit(formData);
+    const validationErrors = validateStudent(formData);
+
+    setErrors(validationErrors);
+
+    if (Object.keys(validationErrors).length > 0) {
+      const firstInvalidField =
+        Object.keys(validationErrors)[0];
+
+      document.getElementById(firstInvalidField)?.focus();
+
+      return;
+    }
+
+    const studentData = {
+      ...formData,
+      fullName: formData.fullName.trim(),
+      email: formData.email.trim().toLowerCase(),
+      phone: formData.phone.trim(),
+      rollNumber: formData.rollNumber.trim().toUpperCase(),
+      address: formData.address.trim(),
+    };
+
+    onSubmit(studentData);
 
     setFormData({ ...initialForm });
+    setErrors({});
   }
 
   function handleReset() {
     setFormData({ ...initialForm });
+    setErrors({});
   }
+
+  function fieldProps(name) {
+    return {
+      id: name,
+      name,
+      value: formData[name],
+      onChange: handleChange,
+      "aria-invalid": Boolean(errors[name]),
+      "aria-describedby": errors[name]
+        ? `${name}-error`
+        : undefined,
+    };
+  }
+
+  const hasErrors = Object.values(errors).some(Boolean);
 
   return (
     <form
       className="student-form"
       onSubmit={handleSubmit}
+      noValidate
     >
+      {/* Validation summary */}
+
+      {hasErrors && (
+        <div className="validation-alert" role="alert">
+          <AlertCircle size={22} />
+
+          <span>
+            Please correct the highlighted fields before
+            submitting.
+          </span>
+        </div>
+      )}
+
       {/* Personal Information */}
 
       <div className="form-card">
@@ -74,81 +137,73 @@ function StudentForm({ onSubmit }) {
         </div>
 
         <div className="form-grid">
-          <div className="form-group">
-            <label htmlFor="fullName">
-              Full Name <span>*</span>
-            </label>
-
+          <FormField
+            name="fullName"
+            label="Full Name"
+            required
+            error={errors.fullName}
+          >
             <input
-              id="fullName"
-              name="fullName"
+              {...fieldProps("fullName")}
               type="text"
               placeholder="Enter full name"
-              value={formData.fullName}
-              onChange={handleChange}
+              autoComplete="name"
               required
             />
-          </div>
+          </FormField>
 
-          <div className="form-group">
-            <label htmlFor="email">
-              Email Address <span>*</span>
-            </label>
-
+          <FormField
+            name="email"
+            label="Email Address"
+            required
+            error={errors.email}
+          >
             <input
-              id="email"
-              name="email"
+              {...fieldProps("email")}
               type="email"
               placeholder="student@example.com"
-              value={formData.email}
-              onChange={handleChange}
+              autoComplete="email"
               required
             />
-          </div>
+          </FormField>
 
-          <div className="form-group">
-            <label htmlFor="phone">
-              Phone Number <span>*</span>
-            </label>
-
+          <FormField
+            name="phone"
+            label="Phone Number"
+            required
+            error={errors.phone}
+          >
             <input
-              id="phone"
-              name="phone"
+              {...fieldProps("phone")}
               type="tel"
-              placeholder="Enter phone number"
-              value={formData.phone}
-              onChange={handleChange}
+              placeholder="Enter 10-digit phone number"
+              inputMode="numeric"
+              maxLength={10}
+              autoComplete="tel-national"
               required
             />
-          </div>
+          </FormField>
 
-          <div className="form-group">
-            <label htmlFor="dateOfBirth">
-              Date of Birth <span>*</span>
-            </label>
-
+          <FormField
+            name="dateOfBirth"
+            label="Date of Birth"
+            required
+            error={errors.dateOfBirth}
+          >
             <input
-              id="dateOfBirth"
-              name="dateOfBirth"
+              {...fieldProps("dateOfBirth")}
               type="date"
-              value={formData.dateOfBirth}
-              onChange={handleChange}
               required
             />
-          </div>
+          </FormField>
 
-          <div className="form-group">
-            <label htmlFor="gender">
-              Gender <span>*</span>
-            </label>
-
-            <select
-              id="gender"
-              name="gender"
-              value={formData.gender}
-              onChange={handleChange}
-              required
-            >
+          <FormField
+            name="gender"
+            label="Gender"
+            required
+            error={errors.gender}
+          >
+            <select {...fieldProps("gender")} required>
               <option value="">Select gender</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -157,20 +212,25 @@ function StudentForm({ onSubmit }) {
                 Prefer not to say
               </option>
             </select>
-          </div>
+          </FormField>
 
-          <div className="form-group full-width">
-            <label htmlFor="address">Address</label>
-
+          <FormField
+            name="address"
+            label="Address"
+            error={errors.address}
+            fullWidth
+          >
             <textarea
-              id="address"
-              name="address"
+              {...fieldProps("address")}
               rows={3}
               placeholder="Enter residential address"
-              value={formData.address}
-              onChange={handleChange}
+              maxLength={300}
             />
-          </div>
+
+            <span className="character-count">
+              {formData.address.length}/300 characters
+            </span>
+          </FormField>
         </div>
       </div>
 
@@ -189,34 +249,28 @@ function StudentForm({ onSubmit }) {
         </div>
 
         <div className="form-grid">
-          <div className="form-group">
-            <label htmlFor="rollNumber">
-              Roll Number <span>*</span>
-            </label>
-
+          <FormField
+            name="rollNumber"
+            label="Roll Number"
+            required
+            error={errors.rollNumber}
+          >
             <input
-              id="rollNumber"
-              name="rollNumber"
+              {...fieldProps("rollNumber")}
               type="text"
               placeholder="Enter roll number"
-              value={formData.rollNumber}
-              onChange={handleChange}
+              maxLength={20}
               required
             />
-          </div>
+          </FormField>
 
-          <div className="form-group">
-            <label htmlFor="department">
-              Department <span>*</span>
-            </label>
-
-            <select
-              id="department"
-              name="department"
-              value={formData.department}
-              onChange={handleChange}
-              required
-            >
+          <FormField
+            name="department"
+            label="Department"
+            required
+            error={errors.department}
+          >
+            <select {...fieldProps("department")} required>
               <option value="">Select department</option>
 
               {departments.map((department) => (
@@ -228,47 +282,37 @@ function StudentForm({ onSubmit }) {
                 </option>
               ))}
             </select>
-          </div>
+          </FormField>
 
-          <div className="form-group">
-            <label htmlFor="academicYear">
-              Academic Year <span>*</span>
-            </label>
-
-            <select
-              id="academicYear"
-              name="academicYear"
-              value={formData.academicYear}
-              onChange={handleChange}
-              required
-            >
+          <FormField
+            name="academicYear"
+            label="Academic Year"
+            required
+            error={errors.academicYear}
+          >
+            <select {...fieldProps("academicYear")} required>
               <option value="">Select year</option>
               <option value="1">1st Year</option>
               <option value="2">2nd Year</option>
               <option value="3">3rd Year</option>
               <option value="4">4th Year</option>
             </select>
-          </div>
+          </FormField>
 
-          <div className="form-group">
-            <label htmlFor="section">
-              Section <span>*</span>
-            </label>
-
-            <select
-              id="section"
-              name="section"
-              value={formData.section}
-              onChange={handleChange}
-              required
-            >
+          <FormField
+            name="section"
+            label="Section"
+            required
+            error={errors.section}
+          >
+            <select {...fieldProps("section")} required>
               <option value="">Select section</option>
               <option value="A">Section A</option>
               <option value="B">Section B</option>
               <option value="C">Section C</option>
               <option value="D">Section D</option>
             </select>
-          </div>
+          </FormField>
         </div>
       </div>
 
