@@ -5,6 +5,7 @@ import {
   SearchX,
   RotateCcw,
   Pencil,
+  Trash2,
 } from "lucide-react";
 
 const avatarColors = [
@@ -38,6 +39,7 @@ function StudentTable({
   hasFilters = false,
   onClearFilters,
   onEditStudent,
+  onDeleteStudent,
 }) {
   // Empty state
 
@@ -69,7 +71,9 @@ function StudentTable({
 
             <h3>No student records found</h3>
 
-            <p>Register a student to get started.</p>
+            <p>
+              Register a student to get started.
+            </p>
           </>
         )}
       </div>
@@ -133,7 +137,7 @@ function StudentTable({
                     </span>
                   </td>
 
-                  {/* Contact information */}
+                  {/* Contact details */}
 
                   <td>
                     <div className="student-contact">
@@ -173,6 +177,8 @@ function StudentTable({
 
                   <td>
                     <div className="student-actions">
+                      {/* Edit button */}
+
                       <button
                         type="button"
                         className="action-btn edit-btn"
@@ -184,6 +190,20 @@ function StudentTable({
                       >
                         <Pencil size={16} />
                       </button>
+
+                      {/* Delete button */}
+
+                      <button
+                        type="button"
+                        className="action-btn delete-btn"
+                        onClick={() =>
+                          onDeleteStudent?.(student)
+                        }
+                        title="Delete student"
+                        aria-label={`Delete ${student.fullName}`}
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -192,6 +212,8 @@ function StudentTable({
           </tbody>
         </table>
       </div>
+
+      {/* Table footer */}
 
       <div className="table-footer">
         Showing {students.length} of {totalStudents} students

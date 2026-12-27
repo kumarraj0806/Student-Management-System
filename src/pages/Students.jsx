@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import StudentTable from "../components/StudentTable";
 import StudentFilters from "../components/StudentFilters";
 import EditStudentModal from "../components/EditStudentModal";
+import DeleteStudentModal from "../components/DeleteStudentModal";
 
 import {
   initialFilters,
@@ -23,7 +24,13 @@ import {
 import "../styles/students.css";
 import "../styles/forms.css";
 
-function Students({ students, onUpdateStudent }) {
+function Students({
+  students,
+  onUpdateStudent,
+  onDeleteStudent,
+}) {
+  // State management
+
   const [filters, setFilters] = useState({
     ...initialFilters,
   });
@@ -31,10 +38,13 @@ function Students({ students, onUpdateStudent }) {
   const [selectedStudent, setSelectedStudent] =
     useState(null);
 
+  const [studentToDelete, setStudentToDelete] =
+    useState(null);
+
   const [successMessage, setSuccessMessage] =
     useState("");
 
-  // Filter student records
+  // Filtered student records
 
   const filteredStudents = filterStudents(
     students,
@@ -55,20 +65,16 @@ function Students({ students, onUpdateStudent }) {
     setFilters({ ...initialFilters });
   }
 
-  // Open edit modal
+  // Edit student handlers
 
   function handleEditStudent(student) {
     setSuccessMessage("");
     setSelectedStudent(student);
   }
 
-  // Close edit modal
-
   function handleCloseModal() {
     setSelectedStudent(null);
   }
-
-  // Update student information
 
   function handleUpdateStudent(studentId, studentData) {
     const result = onUpdateStudent(
@@ -79,6 +85,29 @@ function Students({ students, onUpdateStudent }) {
     if (result.success) {
       setSuccessMessage(
         `${result.student.fullName}'s details have been updated successfully.`
+      );
+    }
+
+    return result;
+  }
+
+  // Delete student handlers
+
+  function handleDeleteClick(student) {
+    setSuccessMessage("");
+    setStudentToDelete(student);
+  }
+
+  function handleCloseDeleteModal() {
+    setStudentToDelete(null);
+  }
+
+  function handleDeleteStudent(studentId) {
+    const result = onDeleteStudent(studentId);
+
+    if (result.success) {
+      setSuccessMessage(
+        `${result.student.fullName} has been deleted successfully.`
       );
     }
 
@@ -100,10 +129,7 @@ function Students({ students, onUpdateStudent }) {
       {/* Success notification */}
 
       {successMessage && (
-        <div
-          className="success-message"
-          role="status"
-        >
+        <div className="success-message" role="status">
           <CheckCircle2 size={22} />
 
           <span>{successMessage}</span>
@@ -138,10 +164,7 @@ function Students({ students, onUpdateStudent }) {
           </div>
         </div>
 
-        <Link
-          to="/register"
-          className="btn-primary"
-        >
+        <Link to="/register" className="btn-primary">
           <UserPlus size={18} />
           Add Student
         </Link>
@@ -164,9 +187,10 @@ function Students({ students, onUpdateStudent }) {
       >
         <p>
           Showing{" "}
-          <strong>{filteredStudents.length}</strong>{" "}
-          of <strong>{students.length}</strong>{" "}
-          students
+          <strong>{filteredStudents.length}</strong>
+          {" "}of{" "}
+          <strong>{students.length}</strong>
+          {" "}students
         </p>
 
         {activeFilters && (
@@ -184,6 +208,7 @@ function Students({ students, onUpdateStudent }) {
         hasFilters={activeFilters}
         onClearFilters={handleClearFilters}
         onEditStudent={handleEditStudent}
+        onDeleteStudent={handleDeleteClick}
       />
 
       {/* Edit student modal */}
@@ -193,6 +218,15 @@ function Students({ students, onUpdateStudent }) {
         isOpen={Boolean(selectedStudent)}
         onClose={handleCloseModal}
         onUpdateStudent={handleUpdateStudent}
+      />
+
+      {/* Delete student confirmation modal */}
+
+      <DeleteStudentModal
+        student={studentToDelete}
+        isOpen={Boolean(studentToDelete)}
+        onClose={handleCloseDeleteModal}
+        onDeleteStudent={handleDeleteStudent}
       />
     </section>
   );

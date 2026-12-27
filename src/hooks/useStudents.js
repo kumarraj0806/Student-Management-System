@@ -4,6 +4,7 @@ function useStudents() {
   const [students, setStudents] = useState([]);
 
   // Check duplicate student information
+
   function checkDuplicates(studentData, excludeId = null) {
     const errors = {};
 
@@ -34,7 +35,8 @@ function useStudents() {
     return errors;
   }
 
-  // Register a new student
+  // CREATE: Register a new student
+
   function addStudent(studentData) {
     const duplicateErrors = checkDuplicates(studentData);
 
@@ -62,7 +64,8 @@ function useStudents() {
     };
   }
 
-  // Update an existing student
+  // UPDATE: Update an existing student
+
   function updateStudent(studentId, studentData) {
     const existingStudent = students.find(
       (student) => student.id === studentId
@@ -110,10 +113,38 @@ function useStudents() {
     };
   }
 
+  // DELETE: Remove an existing student
+
+  function deleteStudent(studentId) {
+    const existingStudent = students.find(
+      (student) => student.id === studentId
+    );
+
+    if (!existingStudent) {
+      return {
+        success: false,
+        message: "Student record not found.",
+      };
+    }
+
+    setStudents((previous) =>
+      previous.filter(
+        (student) => student.id !== studentId
+      )
+    );
+
+    return {
+      success: true,
+      student: existingStudent,
+      message: `${existingStudent.fullName} has been deleted successfully.`,
+    };
+  }
+
   return {
     students,
     addStudent,
     updateStudent,
+    deleteStudent,
   };
 }
 

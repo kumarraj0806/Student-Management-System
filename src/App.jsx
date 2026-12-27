@@ -20,25 +20,31 @@ import "./App.css";
 import "./styles/responsive.css";
 
 function AppLayout() {
-  const [collapsed, setCollapsed] = useState(false);
+  // Sidebar state
 
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Shared student state and operations
+  // Student management state and CRUD operations
 
   const {
     students,
     addStudent,
     updateStudent,
+    deleteStudent,
   } = useStudents();
 
   const location = useLocation();
+
+  // Dynamic page titles
 
   const pageTitles = {
     "/": "Dashboard",
     "/students": "Manage Students",
     "/register": "Register Student",
   };
+
+  // Responsive sidebar toggle
 
   function toggleSidebar() {
     if (window.innerWidth <= 768) {
@@ -50,7 +56,7 @@ function AppLayout() {
 
   return (
     <div className="app">
-      {/* Sidebar */}
+      {/* Sidebar navigation */}
 
       <Sidebar
         collapsed={collapsed}
@@ -72,22 +78,21 @@ function AppLayout() {
       <div className="main-content">
         <Header
           title={
-            pageTitles[location.pathname] ||
-            "EduManage"
+            pageTitles[location.pathname] || "EduManage"
           }
           onToggleSidebar={toggleSidebar}
         />
 
         <main className="content-area">
           <Routes>
-            {/* Dashboard */}
+            {/* Dashboard page */}
 
             <Route
               path="/"
               element={<Dashboard />}
             />
 
-            {/* Student management */}
+            {/* Student management page */}
 
             <Route
               path="/students"
@@ -95,11 +100,12 @@ function AppLayout() {
                 <Students
                   students={students}
                   onUpdateStudent={updateStudent}
+                  onDeleteStudent={deleteStudent}
                 />
               }
             />
 
-            {/* Student registration */}
+            {/* Student registration page */}
 
             <Route
               path="/register"
