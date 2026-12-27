@@ -1,10 +1,13 @@
 import { useState } from "react";
+
 import {
   UserRound,
   GraduationCap,
   UserPlus,
   RotateCcw,
   AlertCircle,
+  Save,
+  X,
 } from "lucide-react";
 
 import FormField from "./FormField";
@@ -34,9 +37,21 @@ const departments = [
   "Civil Engineering",
 ];
 
-function StudentForm({ onSubmit }) {
-  const [formData, setFormData] = useState(initialForm);
+function StudentForm({
+  onSubmit,
+  initialData = null,
+  mode = "register",
+  onCancel,
+}) {
+  const isEditMode = mode === "edit";
+
+  const [formData, setFormData] = useState(() => ({
+    ...initialForm,
+    ...(initialData || {}),
+  }));
+
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -50,10 +65,14 @@ function StudentForm({ onSubmit }) {
       ...previous,
       [name]: "",
     }));
+
+    setSubmitError("");
   }
 
   function handleSubmit(event) {
     event.preventDefault();
+
+    setSubmitError("");
 
     const validationErrors = validateStudent(formData);
 
@@ -63,47 +82,57 @@ function StudentForm({ onSubmit }) {
       const firstInvalidField =
         Object.keys(validationErrors)[0];
 
-      document.getElementById(firstInvalidField)?.focus();
+      event.currentTarget.elements
+        .namedItem(firstInvalidField)
+        ?.focus();
 
       return;
     }
 
     const studentData = {
-      ...formData,
       fullName: formData.fullName.trim(),
       email: formData.email.trim().toLowerCase(),
       phone: formData.phone.trim(),
-      rollNumber: formData.rollNumber.trim().toUpperCase(),
+      dateOfBirth: formData.dateOfBirth,
+      gender: formData.gender,
       address: formData.address.trim(),
+      rollNumber: formData.rollNumber.trim().toUpperCase(),
+      department: formData.department,
+      academicYear: formData.academicYear,
+      section: formData.section,
     };
-
-    // Submit student data and handle duplicate errors
 
     const result = onSubmit(studentData);
 
     if (result?.success === false) {
       setErrors(result.errors || {});
 
+      setSubmitError(result.message || "");
+
       const firstInvalidField = Object.keys(
         result.errors || {}
       )[0];
 
       if (firstInvalidField) {
-        document.getElementById(firstInvalidField)?.focus();
+        event.currentTarget.elements
+          .namedItem(firstInvalidField)
+          ?.focus();
       }
 
       return;
     }
 
-    // Reset form after successful submission
+    if (!isEditMode) {
+      setFormData({ ...initialForm });
+    }
 
-    setFormData({ ...initialForm });
     setErrors({});
   }
 
   function handleReset() {
     setFormData({ ...initialForm });
     setErrors({});
+    setSubmitError("");
   }
 
   function fieldProps(name) {
@@ -127,15 +156,13 @@ function StudentForm({ onSubmit }) {
       onSubmit={handleSubmit}
       noValidate
     >
-      {/* Validation summary */}
-
-      {hasErrors && (
+      {(hasErrors || submitError) && (
         <div className="validation-alert" role="alert">
           <AlertCircle size={22} />
 
           <span>
-            Please correct the highlighted fields before
-            submitting.
+            {submitError ||
+              "Please correct the highlighted fields before submitting."}
           </span>
         </div>
       )}
@@ -221,7 +248,10 @@ function StudentForm({ onSubmit }) {
             required
             error={errors.gender}
           >
-            <select {...fieldProps("gender")} required>
+            <select
+              {...fieldProps("gender")}
+              required
+            >
               <option value="">Select gender</option>
               <option value="Male">Male</option>
               <option value="Female">Female</option>
@@ -288,7 +318,10 @@ function StudentForm({ onSubmit }) {
             required
             error={errors.department}
           >
-            <select {...fieldProps("department")} required>
+            <select
+              {...fieldProps("department")}
+              required
+            >
               <option value="">Select department</option>
 
               {departments.map((department) => (
@@ -308,8 +341,11 @@ function StudentForm({ onSubmit }) {
             required
             error={errors.academicYear}
           >
-            <select {...fieldProps("academicYear")} required>
-              <option value="">Select year</option>
+            <select
+              {...fieldProps("academicYear")}
+              required
+            >
+              <option value="">Select academic year</option>
               <option value="1">1st Year</option>
               <option value="2">2nd Year</option>
               <option value="3">3rd Year</option>
@@ -323,7 +359,10 @@ function StudentForm({ onSubmit }) {
             required
             error={errors.section}
           >
-            <select {...fieldProps("section")} required>
+            <select
+              {...fieldProps("section")}
+              required
+            >
               <option value="">Select section</option>
               <option value="A">Section A</option>
               <option value="B">Section B</option>
@@ -337,21 +376,41 @@ function StudentForm({ onSubmit }) {
       {/* Form Actions */}
 
       <div className="form-actions">
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={handleReset}
-        >
-          <RotateCcw size={18} />
-          Reset Form
-        </button>
+        {isEditMode ? (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onCancel}
+          >
+            <X size={18} />
+            Cancel
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={handleReset}
+          >
+            <RotateCcw size={18} />
+            Reset Form
+          </button>
+        )}
 
         <button
           type="submit"
           className="btn-primary"
         >
-          <UserPlus size={18} />
-          Register Student
+          {isEditMode ? (
+            <>
+              <Save size={18} />
+              Save Changes
+            </>
+          ) : (
+            <>
+              <UserPlus size={18} />
+              Register Student
+            </>
+          )}
         </button>
       </div>
     </form>

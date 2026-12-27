@@ -470,3 +470,77 @@
     transition: none;
   }
 }
+
+/* ==============================
+   Student Action Buttons
+================================= */
+
+.student-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Edit button */
+
+.edit-btn {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #dbeafe;
+}
+
+.edit-btn:hover {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* Additional space for action column */
+
+.student-table {
+  min-width: 1050px;
+}
+
+.student-table th:last-child,
+.student-table td:last-child {
+  text-align: center;
+}
+
+.student-actions {
+  justify-content: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-btn {
+    transition: none;
+  }
+
+  .action-btn:hover,
+  .action-btn:active {
+    transform: none;
+  }
+}

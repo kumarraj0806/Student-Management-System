@@ -4,6 +4,7 @@ import {
   Phone,
   SearchX,
   RotateCcw,
+  Pencil,
 } from "lucide-react";
 
 const avatarColors = [
@@ -36,7 +37,10 @@ function StudentTable({
   totalStudents = students.length,
   hasFilters = false,
   onClearFilters,
+  onEditStudent,
 }) {
+  // Empty state
+
   if (students.length === 0) {
     return (
       <div className="empty-state">
@@ -65,9 +69,7 @@ function StudentTable({
 
             <h3>No student records found</h3>
 
-            <p>
-              Register a student to get started.
-            </p>
+            <p>Register a student to get started.</p>
           </>
         )}
       </div>
@@ -86,6 +88,7 @@ function StudentTable({
               <th scope="col">Department</th>
               <th scope="col">Academic Year</th>
               <th scope="col">Section</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
 
@@ -96,6 +99,8 @@ function StudentTable({
 
               return (
                 <tr key={student.id}>
+                  {/* Student identity */}
+
                   <td>
                     <div className="student-identity">
                       <div
@@ -120,11 +125,15 @@ function StudentTable({
                     </div>
                   </td>
 
+                  {/* Roll number */}
+
                   <td>
                     <span className="roll-number">
                       {student.rollNumber}
                     </span>
                   </td>
+
+                  {/* Contact information */}
 
                   <td>
                     <div className="student-contact">
@@ -140,7 +149,11 @@ function StudentTable({
                     </div>
                   </td>
 
+                  {/* Department */}
+
                   <td>{student.department}</td>
+
+                  {/* Academic year */}
 
                   <td>
                     <span className="year-badge">
@@ -148,10 +161,30 @@ function StudentTable({
                     </span>
                   </td>
 
+                  {/* Section */}
+
                   <td>
                     <span className="section-badge">
                       {student.section}
                     </span>
+                  </td>
+
+                  {/* Student actions */}
+
+                  <td>
+                    <div className="student-actions">
+                      <button
+                        type="button"
+                        className="action-btn edit-btn"
+                        onClick={() =>
+                          onEditStudent?.(student)
+                        }
+                        title="Edit student"
+                        aria-label={`Edit ${student.fullName}`}
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               );

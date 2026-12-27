@@ -1,4 +1,5 @@
 import { useState } from "react";
+
 import {
   HashRouter,
   Routes,
@@ -20,9 +21,16 @@ import "./styles/responsive.css";
 
 function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
+
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const { students, addStudent } = useStudents();
+  // Shared student state and operations
+
+  const {
+    students,
+    addStudent,
+    updateStudent,
+  } = useStudents();
 
   const location = useLocation();
 
@@ -42,11 +50,15 @@ function AppLayout() {
 
   return (
     <div className="app">
+      {/* Sidebar */}
+
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
       />
+
+      {/* Mobile sidebar overlay */}
 
       {mobileOpen && (
         <div
@@ -55,25 +67,39 @@ function AppLayout() {
         />
       )}
 
+      {/* Main application content */}
+
       <div className="main-content">
         <Header
-          title={pageTitles[location.pathname] || "EduManage"}
+          title={
+            pageTitles[location.pathname] ||
+            "EduManage"
+          }
           onToggleSidebar={toggleSidebar}
         />
 
         <main className="content-area">
           <Routes>
+            {/* Dashboard */}
+
             <Route
               path="/"
               element={<Dashboard />}
             />
 
+            {/* Student management */}
+
             <Route
               path="/students"
               element={
-                <Students students={students} />
+                <Students
+                  students={students}
+                  onUpdateStudent={updateStudent}
+                />
               }
             />
+
+            {/* Student registration */}
 
             <Route
               path="/register"
