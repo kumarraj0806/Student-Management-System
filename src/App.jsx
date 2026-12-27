@@ -9,6 +9,7 @@ import {
 
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
+import StorageAlert from "./components/StorageAlert";
 
 import Dashboard from "./pages/Dashboard";
 import Students from "./pages/Students";
@@ -25,13 +26,15 @@ function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Student management state and CRUD operations
+  // Student management and storage state
 
   const {
     students,
     addStudent,
     updateStudent,
     deleteStudent,
+    storageError,
+    storageReady,
   } = useStudents();
 
   const location = useLocation();
@@ -84,6 +87,13 @@ function AppLayout() {
         />
 
         <main className="content-area">
+          {/* Global storage error notification */}
+
+          <StorageAlert
+            message={storageError}
+            storageReady={storageReady}
+          />
+
           <Routes>
             {/* Dashboard page */}
 

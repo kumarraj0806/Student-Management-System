@@ -1,10 +1,39 @@
+
 import { useState } from "react";
+import { loadStudents, saveStudents } from "../utils/storage";
 
 function useStudents() {
-  const [students, setStudents] = useState([]);
+  const [initialStorage] = useState(() => loadStudents());
 
-  // Check duplicate student information
+  const [students, setStudents] = useState(
+    initialStorage.students
+  );
 
+  const [storageError, setStorageError] = useState(
+    initialStorage.success ? "" : initialStorage.message
+  );
+
+  const storageReady = initialStorage.success;
+
+  // Update student records and browser storage
+  function persistStudents(updatedStudents) {
+    setStudents(updatedStudents);
+
+    // Protect existing data if loading failed
+    if (!storageReady) {
+      return;
+    }
+
+    const result = saveStudents(updatedStudents);
+
+    if (!result.success) {
+      setStorageError(result.message);
+    } else {
+      setStorageError("");
+    }
+  }
+
+  // Check for duplicate roll numbers and emails
   function checkDuplicates(studentData, excludeId = null) {
     const errors = {};
 
@@ -35,8 +64,7 @@ function useStudents() {
     return errors;
   }
 
-  // CREATE: Register a new student
-
+  // Register a new student
   function addStudent(studentData) {
     const duplicateErrors = checkDuplicates(studentData);
 
@@ -53,10 +81,9 @@ function useStudents() {
       createdAt: new Date().toISOString(),
     };
 
-    setStudents((previous) => [
-      newStudent,
-      ...previous,
-    ]);
+    const updatedStudents = [newStudent, ...students];
+
+    persistStudents(updatedStudents);
 
     return {
       success: true,
@@ -64,8 +91,7 @@ function useStudents() {
     };
   }
 
-  // UPDATE: Update an existing student
-
+  // Update an existing student
   function updateStudent(studentId, studentData) {
     const existingStudent = students.find(
       (student) => student.id === studentId
@@ -99,13 +125,11 @@ function useStudents() {
       updatedAt: new Date().toISOString(),
     };
 
-    setStudents((previous) =>
-      previous.map((student) =>
-        student.id === studentId
-          ? updatedStudent
-          : student
-      )
+    const updatedStudents = students.map((student) =>
+      student.id === studentId ? updatedStudent : student
     );
+
+    persistStudents(updatedStudents);
 
     return {
       success: true,
@@ -113,8 +137,7 @@ function useStudents() {
     };
   }
 
-  // DELETE: Remove an existing student
-
+  // Delete a student
   function deleteStudent(studentId) {
     const existingStudent = students.find(
       (student) => student.id === studentId
@@ -127,11 +150,11 @@ function useStudents() {
       };
     }
 
-    setStudents((previous) =>
-      previous.filter(
-        (student) => student.id !== studentId
-      )
+    const updatedStudents = students.filter(
+      (student) => student.id !== studentId
     );
+
+    persistStudents(updatedStudents);
 
     return {
       success: true,
@@ -145,6 +168,8 @@ function useStudents() {
     addStudent,
     updateStudent,
     deleteStudent,
+    storageError,
+    storageReady,
   };
 }
 
