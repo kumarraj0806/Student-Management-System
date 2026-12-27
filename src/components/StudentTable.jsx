@@ -1,4 +1,10 @@
-import { Users, Mail, Phone } from "lucide-react";
+import {
+  Users,
+  Mail,
+  Phone,
+  SearchX,
+  RotateCcw,
+} from "lucide-react";
 
 const avatarColors = [
   "#2563eb",
@@ -25,13 +31,45 @@ function getInitials(name) {
     .toUpperCase();
 }
 
-function StudentTable({ students }) {
+function StudentTable({
+  students,
+  totalStudents = students.length,
+  hasFilters = false,
+  onClearFilters,
+}) {
   if (students.length === 0) {
     return (
       <div className="empty-state">
-        <Users size={48} />
-        <h3>No student records found</h3>
-        <p>Register a student to get started.</p>
+        {hasFilters ? (
+          <>
+            <SearchX size={48} />
+
+            <h3>No matching students found</h3>
+
+            <p>
+              Try changing your search term or filters.
+            </p>
+
+            <button
+              type="button"
+              className="btn-secondary empty-clear-btn"
+              onClick={onClearFilters}
+            >
+              <RotateCcw size={16} />
+              Clear Filters
+            </button>
+          </>
+        ) : (
+          <>
+            <Users size={48} />
+
+            <h3>No student records found</h3>
+
+            <p>
+              Register a student to get started.
+            </p>
+          </>
+        )}
       </div>
     );
   }
@@ -123,7 +161,7 @@ function StudentTable({ students }) {
       </div>
 
       <div className="table-footer">
-        Showing {students.length} of {students.length} students
+        Showing {students.length} of {totalStudents} students
       </div>
     </div>
   );

@@ -1,12 +1,42 @@
+import { useState } from "react";
 import { UserPlus, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import StudentTable from "../components/StudentTable";
+import StudentFilters from "../components/StudentFilters";
+
+import {
+  initialFilters,
+  filterStudents,
+  getUniqueDepartments,
+  hasActiveFilters,
+} from "../utils/studentFilters";
 
 import "../styles/students.css";
 import "../styles/forms.css";
 
 function Students({ students }) {
+  const [filters, setFilters] = useState({
+    ...initialFilters,
+  });
+
+  const filteredStudents = filterStudents(
+    students,
+    filters
+  );
+
+  const departments = getUniqueDepartments(students);
+
+  const activeFilters = hasActiveFilters(filters);
+
+  function handleFilterChange(updatedFilters) {
+    setFilters(updatedFilters);
+  }
+
+  function handleClearFilters() {
+    setFilters({ ...initialFilters });
+  }
+
   return (
     <section className="page">
       <div className="section-heading">
@@ -41,7 +71,36 @@ function Students({ students }) {
         </Link>
       </div>
 
-      <StudentTable students={students} />
+      <StudentFilters
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        departments={departments}
+      />
+
+      <div
+        className="filter-results"
+        role="status"
+        aria-live="polite"
+      >
+        <p>
+          Showing <strong>{filteredStudents.length}</strong>
+          {" "}of <strong>{students.length}</strong>
+          {" "}students
+        </p>
+
+        {activeFilters && (
+          <span className="active-filter-label">
+            Filters applied
+          </span>
+        )}
+      </div>
+
+      <StudentTable
+        students={filteredStudents}
+        totalStudents={students.length}
+        hasFilters={activeFilters}
+        onClearFilters={handleClearFilters}
+      />
     </section>
   );
 }
