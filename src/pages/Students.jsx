@@ -1,18 +1,47 @@
-import { Users } from "lucide-react";
+import { UserPlus, Users } from "lucide-react";
+import { Link } from "react-router-dom";
 
-function Students() {
+import StudentTable from "../components/StudentTable";
+
+import "../styles/students.css";
+import "../styles/forms.css";
+
+function Students({ students }) {
   return (
     <section className="page">
       <div className="section-heading">
         <h2>Manage Students</h2>
-        <p>View, search, edit and manage student records.</p>
+        <p>View and manage registered student records.</p>
       </div>
 
-      <div className="empty-state">
-        <Users size={48} />
-        <h3>No student records</h3>
-        <p>Registered student details will appear here.</p>
+      <div className="students-toolbar">
+        <div className="students-toolbar-title">
+          <div className="students-toolbar-icon">
+            <Users size={24} />
+          </div>
+
+          <div>
+            <h3>Student Records</h3>
+
+            <p>
+              {students.length} registered{" "}
+              {students.length === 1
+                ? "student"
+                : "students"}
+            </p>
+          </div>
+        </div>
+
+        <Link
+          to="/register"
+          className="btn-primary"
+        >
+          <UserPlus size={18} />
+          Add Student
+        </Link>
       </div>
+
+      <StudentTable students={students} />
     </section>
   );
 }

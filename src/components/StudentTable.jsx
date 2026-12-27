@@ -1,0 +1,132 @@
+import { Users, Mail, Phone } from "lucide-react";
+
+const avatarColors = [
+  "#2563eb",
+  "#9333ea",
+  "#16a34a",
+  "#ea580c",
+  "#0891b2",
+];
+
+const yearLabels = {
+  "1": "1st Year",
+  "2": "2nd Year",
+  "3": "3rd Year",
+  "4": "4th Year",
+};
+
+function getInitials(name) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0))
+    .join("")
+    .toUpperCase();
+}
+
+function StudentTable({ students }) {
+  if (students.length === 0) {
+    return (
+      <div className="empty-state">
+        <Users size={48} />
+        <h3>No student records found</h3>
+        <p>Register a student to get started.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="student-table-container">
+      <div className="table-scroll">
+        <table className="student-table">
+          <thead>
+            <tr>
+              <th scope="col">Student Name</th>
+              <th scope="col">Roll Number</th>
+              <th scope="col">Contact Details</th>
+              <th scope="col">Department</th>
+              <th scope="col">Academic Year</th>
+              <th scope="col">Section</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {students.map((student, index) => {
+              const color =
+                avatarColors[index % avatarColors.length];
+
+              return (
+                <tr key={student.id}>
+                  <td>
+                    <div className="student-identity">
+                      <div
+                        className="student-avatar"
+                        style={{
+                          color,
+                          backgroundColor: `${color}15`,
+                        }}
+                      >
+                        {getInitials(student.fullName)}
+                      </div>
+
+                      <div>
+                        <p className="student-name">
+                          {student.fullName}
+                        </p>
+
+                        <span className="student-gender">
+                          {student.gender}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <span className="roll-number">
+                      {student.rollNumber}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div className="student-contact">
+                      <span>
+                        <Mail size={14} />
+                        {student.email}
+                      </span>
+
+                      <span>
+                        <Phone size={14} />
+                        {student.phone}
+                      </span>
+                    </div>
+                  </td>
+
+                  <td>{student.department}</td>
+
+                  <td>
+                    <span className="year-badge">
+                      {yearLabels[student.academicYear]}
+                    </span>
+                  </td>
+
+                  <td>
+                    <span className="section-badge">
+                      {student.section}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="table-footer">
+        Showing {students.length} of {students.length} students
+      </div>
+    </div>
+  );
+}
+
+export default StudentTable;

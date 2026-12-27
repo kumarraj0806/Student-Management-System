@@ -77,7 +77,25 @@ function StudentForm({ onSubmit }) {
       address: formData.address.trim(),
     };
 
-    onSubmit(studentData);
+    // Submit student data and handle duplicate errors
+
+    const result = onSubmit(studentData);
+
+    if (result?.success === false) {
+      setErrors(result.errors || {});
+
+      const firstInvalidField = Object.keys(
+        result.errors || {}
+      )[0];
+
+      if (firstInvalidField) {
+        document.getElementById(firstInvalidField)?.focus();
+      }
+
+      return;
+    }
+
+    // Reset form after successful submission
 
     setFormData({ ...initialForm });
     setErrors({});

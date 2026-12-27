@@ -8,9 +8,12 @@ import {
 
 import Sidebar from "./components/Sidebar";
 import Header from "./components/Header";
+
 import Dashboard from "./pages/Dashboard";
 import Students from "./pages/Students";
 import RegisterStudent from "./pages/RegisterStudent";
+
+import useStudents from "./hooks/useStudents";
 
 import "./App.css";
 import "./styles/responsive.css";
@@ -18,6 +21,8 @@ import "./styles/responsive.css";
 function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const { students, addStudent } = useStudents();
 
   const location = useLocation();
 
@@ -58,16 +63,25 @@ function AppLayout() {
 
         <main className="content-area">
           <Routes>
-            <Route path="/" element={<Dashboard />} />
+            <Route
+              path="/"
+              element={<Dashboard />}
+            />
 
             <Route
               path="/students"
-              element={<Students />}
+              element={
+                <Students students={students} />
+              }
             />
 
             <Route
               path="/register"
-              element={<RegisterStudent />}
+              element={
+                <RegisterStudent
+                  onAddStudent={addStudent}
+                />
+              }
             />
           </Routes>
         </main>

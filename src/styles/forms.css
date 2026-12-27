@@ -301,3 +301,31 @@
     animation: none;
   }
 }
+
+/* View students link */
+
+.success-link {
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.success-link:hover {
+  color: #166534;
+}
+
+@media (max-width: 600px) {
+  .success-message {
+    flex-wrap: wrap;
+  }
+
+  .success-message span {
+    flex-basis: 70%;
+  }
+
+  .success-link {
+    margin-left: 34px;
+  }
+}

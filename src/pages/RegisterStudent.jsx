@@ -1,16 +1,25 @@
 import { useState } from "react";
 import { CheckCircle2, X } from "lucide-react";
-import StudentForm from "../components/StudentForm";
+import { Link } from "react-router-dom";
 
+import StudentForm from "../components/StudentForm";
 import "../styles/forms.css";
 
-function RegisterStudent() {
+function RegisterStudent({ onAddStudent }) {
   const [message, setMessage] = useState("");
 
   function handleRegistration(studentData) {
-    setMessage(
-      `Registration form submitted for ${studentData.fullName}.`
-    );
+    setMessage("");
+
+    const result = onAddStudent(studentData);
+
+    if (result.success) {
+      setMessage(
+        `${studentData.fullName} has been registered successfully.`
+      );
+    }
+
+    return result;
   }
 
   return (
@@ -25,6 +34,13 @@ function RegisterStudent() {
           <CheckCircle2 size={22} />
 
           <span>{message}</span>
+
+          <Link
+            to="/students"
+            className="success-link"
+          >
+            View Students
+          </Link>
 
           <button
             type="button"
