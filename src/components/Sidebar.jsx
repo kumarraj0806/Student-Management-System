@@ -1,3 +1,4 @@
+
 import {
   GraduationCap,
   LayoutDashboard,
@@ -5,6 +6,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
+
 import { NavLink } from "react-router-dom";
 
 const menuItems = [
@@ -25,53 +27,109 @@ const menuItems = [
   },
 ];
 
-function Sidebar({ collapsed, mobileOpen, onClose }) {
+function Sidebar({
+  collapsed,
+  mobileOpen,
+  onClose,
+}) {
   return (
     <aside
-      className={`sidebar ${collapsed ? "collapsed" : ""} ${
-        mobileOpen ? "mobile-open" : ""
-      }`}
+      id="app-sidebar"
+      className={[
+        "sidebar",
+        collapsed ? "collapsed" : "",
+        mobileOpen ? "mobile-open" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
+      {/* Application branding */}
+
       <div className="sidebar-brand">
-        <GraduationCap size={32} />
+        <div
+          className="brand-icon"
+          aria-hidden="true"
+        >
+          <GraduationCap size={26} />
+        </div>
 
         <div className="brand-text">
           <h2>EduManage</h2>
-          <span>Student Portal</span>
+          <p>Student Portal</p>
         </div>
 
         <button
+          type="button"
           className="mobile-close"
           onClick={onClose}
-          aria-label="Close sidebar"
+          aria-label="Close navigation menu"
         >
           <X size={22} />
         </button>
       </div>
 
-      <p className="menu-label">WORKSPACE</p>
+      {/* Navigation menu */}
 
-      <nav className="sidebar-nav">
-        {menuItems.map(({ name, path, icon: Icon }) => (
-          <NavLink
-            key={path}
-            to={path}
-            end={path === "/"}
-            onClick={onClose}
-            title={name}
-            className={({ isActive }) =>
-              `nav-item ${isActive ? "active" : ""}`
-            }
-          >
-            <Icon size={21} />
-            <span>{name}</span>
-          </NavLink>
-        ))}
+      <nav
+        className="sidebar-nav"
+        aria-label="Main navigation"
+      >
+        <p
+          className="sidebar-section-label"
+          aria-hidden="true"
+        >
+          Workspace
+        </p>
+
+        {menuItems.map((item) => {
+          const Icon = item.icon;
+
+          return (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === "/"}
+              onClick={onClose}
+              aria-label={item.name}
+              title={item.name}
+              className={({ isActive }) =>
+                `nav-link ${
+                  isActive ? "active" : ""
+                }`
+              }
+            >
+              <Icon
+                size={21}
+                aria-hidden="true"
+              />
+
+              <span className="nav-label">
+                {item.name}
+              </span>
+
+              <span
+                className="nav-active-indicator"
+                aria-hidden="true"
+              />
+            </NavLink>
+          );
+        })}
       </nav>
 
+      {/* Application footer */}
+
       <div className="sidebar-footer">
-        <p>Student Management System</p>
-        <span>Version 1.0</span>
+        <div
+          className="sidebar-footer-icon"
+          aria-hidden="true"
+        >
+          <GraduationCap size={20} />
+        </div>
+
+        <div className="sidebar-footer-info">
+          <h4>EduManage</h4>
+          <p>Version 1.0</p>
+        </div>
       </div>
     </aside>
   );

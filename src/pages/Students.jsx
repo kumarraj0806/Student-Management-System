@@ -1,10 +1,9 @@
+
 import { useState } from "react";
 
 import {
   UserPlus,
   Users,
-  CheckCircle2,
-  X,
 } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -29,8 +28,6 @@ function Students({
   onUpdateStudent,
   onDeleteStudent,
 }) {
-  // State management
-
   const [filters, setFilters] = useState({
     ...initialFilters,
   });
@@ -41,83 +38,52 @@ function Students({
   const [studentToDelete, setStudentToDelete] =
     useState(null);
 
-  const [successMessage, setSuccessMessage] =
-    useState("");
-
-  // Filtered student records
-
+  // Filter student records
   const filteredStudents = filterStudents(
     students,
     filters
   );
 
-  const departments = getUniqueDepartments(students);
+  const departments =
+    getUniqueDepartments(students);
 
-  const activeFilters = hasActiveFilters(filters);
+  const activeFilters =
+    hasActiveFilters(filters);
 
-  // Search and filter handlers
-
+  // Handle filter changes
   function handleFilterChange(updatedFilters) {
     setFilters(updatedFilters);
   }
 
+  // Reset all filters
   function handleClearFilters() {
-    setFilters({ ...initialFilters });
+    setFilters({
+      ...initialFilters,
+    });
   }
 
-  // Edit student handlers
-
+  // Open edit modal
   function handleEditStudent(student) {
-    setSuccessMessage("");
     setSelectedStudent(student);
   }
 
+  // Close edit modal
   function handleCloseModal() {
     setSelectedStudent(null);
   }
 
-  function handleUpdateStudent(studentId, studentData) {
-    const result = onUpdateStudent(
-      studentId,
-      studentData
-    );
-
-    if (result.success) {
-      setSuccessMessage(
-        `${result.student.fullName}'s details have been updated successfully.`
-      );
-    }
-
-    return result;
-  }
-
-  // Delete student handlers
-
+  // Open delete confirmation modal
   function handleDeleteClick(student) {
-    setSuccessMessage("");
     setStudentToDelete(student);
   }
 
+  // Close delete confirmation modal
   function handleCloseDeleteModal() {
     setStudentToDelete(null);
   }
 
-  function handleDeleteStudent(studentId) {
-    const result = onDeleteStudent(studentId);
-
-    if (result.success) {
-      setSuccessMessage(
-        `${result.student.fullName} has been deleted successfully.`
-      );
-    }
-
-    return result;
-  }
-
   return (
     <section className="page">
-      {/* Page heading */}
-
       <div className="section-heading">
         <h2>Manage Students</h2>
 
@@ -126,25 +92,7 @@ function Students({
         </p>
       </div>
 
-      {/* Success notification */}
-
-      {successMessage && (
-        <div className="success-message" role="status">
-          <CheckCircle2 size={22} />
-
-          <span>{successMessage}</span>
-
-          <button
-            type="button"
-            onClick={() => setSuccessMessage("")}
-            aria-label="Dismiss notification"
-          >
-            <X size={18} />
-          </button>
-        </div>
-      )}
-
-      {/* Students toolbar */}
+      {/* Student records toolbar */}
 
       <div className="students-toolbar">
         <div className="students-toolbar-title">
@@ -164,8 +112,12 @@ function Students({
           </div>
         </div>
 
-        <Link to="/register" className="btn-primary">
+        <Link
+          to="/register"
+          className="btn-primary"
+        >
           <UserPlus size={18} />
+
           Add Student
         </Link>
       </div>
@@ -217,16 +169,16 @@ function Students({
         student={selectedStudent}
         isOpen={Boolean(selectedStudent)}
         onClose={handleCloseModal}
-        onUpdateStudent={handleUpdateStudent}
+        onUpdateStudent={onUpdateStudent}
       />
 
-      {/* Delete student confirmation modal */}
+      {/* Delete confirmation modal */}
 
       <DeleteStudentModal
         student={studentToDelete}
         isOpen={Boolean(studentToDelete)}
         onClose={handleCloseDeleteModal}
-        onDeleteStudent={handleDeleteStudent}
+        onDeleteStudent={onDeleteStudent}
       />
     </section>
   );
