@@ -1,5 +1,5 @@
-import { useState } from "react";
 
+import { useState } from "react";
 import {
   HashRouter,
   Routes,
@@ -21,12 +21,8 @@ import "./App.css";
 import "./styles/responsive.css";
 
 function AppLayout() {
-  // Sidebar state
-
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Student management and storage state
 
   const {
     students,
@@ -39,15 +35,11 @@ function AppLayout() {
 
   const location = useLocation();
 
-  // Dynamic page titles
-
   const pageTitles = {
     "/": "Dashboard",
     "/students": "Manage Students",
     "/register": "Register Student",
   };
-
-  // Responsive sidebar toggle
 
   function toggleSidebar() {
     if (window.innerWidth <= 768) {
@@ -59,15 +51,11 @@ function AppLayout() {
 
   return (
     <div className="app">
-      {/* Sidebar navigation */}
-
       <Sidebar
         collapsed={collapsed}
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
       />
-
-      {/* Mobile sidebar overlay */}
 
       {mobileOpen && (
         <div
@@ -76,33 +64,23 @@ function AppLayout() {
         />
       )}
 
-      {/* Main application content */}
-
       <div className="main-content">
         <Header
-          title={
-            pageTitles[location.pathname] || "EduManage"
-          }
+          title={pageTitles[location.pathname] || "EduManage"}
           onToggleSidebar={toggleSidebar}
         />
 
         <main className="content-area">
-          {/* Global storage error notification */}
-
           <StorageAlert
             message={storageError}
             storageReady={storageReady}
           />
 
           <Routes>
-            {/* Dashboard page */}
-
             <Route
               path="/"
-              element={<Dashboard />}
+              element={<Dashboard students={students} />}
             />
-
-            {/* Student management page */}
 
             <Route
               path="/students"
@@ -115,14 +93,10 @@ function AppLayout() {
               }
             />
 
-            {/* Student registration page */}
-
             <Route
               path="/register"
               element={
-                <RegisterStudent
-                  onAddStudent={addStudent}
-                />
+                <RegisterStudent onAddStudent={addStudent} />
               }
             />
           </Routes>
