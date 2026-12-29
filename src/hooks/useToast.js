@@ -1,3 +1,4 @@
+﻿import { generateId } from "../utils/generateId.js";
 
 import {
   useState,
@@ -35,7 +36,7 @@ function useToast() {
       type = "success",
       duration = DEFAULT_DURATION,
     }) => {
-      const id = crypto.randomUUID();
+      const id = generateId();
 
       const newToast = {
         id,
@@ -94,3 +95,4 @@ function useToast() {
 }
 
 export default useToast;
+

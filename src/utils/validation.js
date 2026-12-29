@@ -1,10 +1,63 @@
+
+const VALID_GENDERS = [
+  "Male",
+  "Female",
+  "Other",
+  "Prefer not to say",
+];
+
+const VALID_DEPARTMENTS = [
+  "CSE",
+  "CSE (AI & ML)",
+  "CSE (Data Science)",
+  "Information Technology",
+  "ECE",
+  "EEE",
+  "Mechanical Engineering",
+  "Civil Engineering",
+];
+
+const VALID_ACADEMIC_YEARS = ["1", "2", "3", "4"];
+
+const VALID_SECTIONS = ["A", "B", "C", "D"];
+
+// Safely normalize string values
+function getText(value) {
+  return typeof value === "string"
+    ? value.trim()
+    : "";
+}
+
+// Validate actual calendar dates
+function isValidCalendarDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const [year, month, day] = value
+    .split("-")
+    .map(Number);
+
+  const date = new Date(`${value}T00:00:00`);
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.getFullYear() === year &&
+    date.getMonth() + 1 === month &&
+    date.getDate() === day
+  );
+}
+
 export function validateStudent(formData) {
   const errors = {};
+  const data = formData ?? {};
 
-  const fullName = formData.fullName.trim();
-  const email = formData.email.trim();
-  const phone = formData.phone.trim();
-  const rollNumber = formData.rollNumber.trim();
+  const fullName = getText(data.fullName);
+  const email = getText(data.email);
+  const phone = getText(data.phone);
+  const rollNumber = getText(data.rollNumber);
+  const dateOfBirth = getText(data.dateOfBirth);
+  const address = getText(data.address);
 
   // Full name validation
   if (!fullName) {
@@ -15,7 +68,10 @@ export function validateStudent(formData) {
   } else if (fullName.length > 100) {
     errors.fullName =
       "Name cannot exceed 100 characters.";
-  } else if (!/^[\p{L}\p{M}\s.'’-]+$/u.test(fullName)) {
+  } else if (
+    !/^[\p{L}\p{M} .'\u2019-]+$/u.test(fullName) ||
+    !/\p{L}/u.test(fullName)
+  ) {
     errors.fullName =
       "Enter a valid name without numbers or invalid symbols.";
   }
@@ -23,7 +79,9 @@ export function validateStudent(formData) {
   // Email validation
   if (!email) {
     errors.email = "Email address is required.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  } else if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
     errors.email = "Enter a valid email address.";
   }
 
@@ -36,31 +94,36 @@ export function validateStudent(formData) {
   }
 
   // Date of birth validation
-  if (!formData.dateOfBirth) {
+  if (!dateOfBirth) {
     errors.dateOfBirth = "Date of birth is required.";
+  } else if (!isValidCalendarDate(dateOfBirth)) {
+    errors.dateOfBirth = "Enter a valid date.";
   } else {
     const dob = new Date(
-      `${formData.dateOfBirth}T00:00:00`
+      `${dateOfBirth}T00:00:00`
     );
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    if (Number.isNaN(dob.getTime())) {
-      errors.dateOfBirth = "Enter a valid date.";
-    } else if (dob > today) {
+    if (dob > today) {
       errors.dateOfBirth =
         "Date of birth cannot be in the future.";
     }
   }
 
   // Gender validation
-  if (!formData.gender) {
-    errors.gender = "Please select gender.";
+  if (!VALID_GENDERS.includes(data.gender)) {
+    errors.gender = "Please select a valid gender.";
   }
 
   // Address validation
-  if (formData.address.trim().length > 300) {
+  if (
+    data.address != null &&
+    typeof data.address !== "string"
+  ) {
+    errors.address = "Enter a valid address.";
+  } else if (address.length > 300) {
     errors.address =
       "Address cannot exceed 300 characters.";
   }
@@ -70,21 +133,23 @@ export function validateStudent(formData) {
     errors.rollNumber = "Roll number is required.";
   } else if (!/^[A-Za-z0-9]{3,20}$/.test(rollNumber)) {
     errors.rollNumber =
-      "Enter 3–20 letters or numbers.";
+      "Enter 3-20 letters or numbers.";
   }
 
   // Department validation
-  if (!formData.department) {
-    errors.department = "Please select a department.";
+  if (!VALID_DEPARTMENTS.includes(data.department)) {
+    errors.department =
+      "Please select a valid department.";
   }
 
   // Academic year validation
-  if (!["1", "2", "3", "4"].includes(formData.academicYear)) {
-    errors.academicYear = "Please select an academic year.";
+  if (!VALID_ACADEMIC_YEARS.includes(data.academicYear)) {
+    errors.academicYear =
+      "Please select an academic year.";
   }
 
   // Section validation
-  if (!["A", "B", "C", "D"].includes(formData.section)) {
+  if (!VALID_SECTIONS.includes(data.section)) {
     errors.section = "Please select a section.";
   }
 

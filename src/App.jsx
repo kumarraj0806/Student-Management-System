@@ -1,4 +1,4 @@
-
+﻿
 import {
   useState,
   useEffect,
@@ -21,6 +21,7 @@ import ToastContainer from "./components/ToastContainer";
 import Dashboard from "./pages/Dashboard";
 import Students from "./pages/Students";
 import RegisterStudent from "./pages/RegisterStudent";
+import NotFound from "./pages/NotFound";
 
 import useStudents from "./hooks/useStudents";
 import useToast from "./hooks/useToast";
@@ -73,7 +74,6 @@ function AppLayout() {
   };
 
   // Detect mobile and desktop screen changes
-
   useEffect(() => {
     const mediaQuery = window.matchMedia(
       MOBILE_BREAKPOINT
@@ -101,7 +101,6 @@ function AppLayout() {
   }, []);
 
   // Mobile sidebar accessibility
-
   useEffect(() => {
     if (!isMobile || !mobileOpen) {
       return;
@@ -135,15 +134,11 @@ function AppLayout() {
     closeButton?.focus();
 
     function handleKeyDown(event) {
-      // Close sidebar using Escape
-
       if (event.key === "Escape") {
         event.preventDefault();
         setMobileOpen(false);
         return;
       }
-
-      // Keep keyboard focus inside sidebar
 
       if (event.key === "Tab" && sidebar) {
         const focusableElements = Array.from(
@@ -220,7 +215,6 @@ function AppLayout() {
   }, [isMobile, mobileOpen]);
 
   // Toggle desktop or mobile sidebar
-
   function toggleSidebar() {
     if (isMobile) {
       setMobileOpen(
@@ -237,25 +231,96 @@ function AppLayout() {
     setMobileOpen(false);
   }
 
-  // Register student
+  // Display accurate CRUD notifications
+  function notifyStudentOperation(result, operation) {
+    const messages = {
+      register: {
+        successTitle: "Student Registered",
+        warningTitle: "Registration Not Saved",
+        failureTitle: "Registration Failed",
+        successMessage:
+          "has been registered successfully.",
+        temporaryMessage:
+          "was added to the current session",
+      },
 
+      update: {
+        successTitle: "Student Updated",
+        warningTitle: "Changes Not Saved",
+        failureTitle: "Update Failed",
+        successMessage:
+          "has been updated successfully.",
+        temporaryMessage:
+          "was updated in the current session",
+      },
+
+      delete: {
+        successTitle: "Student Deleted",
+        warningTitle: "Deletion Not Saved",
+        failureTitle: "Deletion Failed",
+        successMessage:
+          "has been deleted successfully.",
+        temporaryMessage:
+          "was removed from the current session",
+      },
+    };
+
+    const config = messages[operation];
+
+    if (!config) {
+      return;
+    }
+
+    // Failed operation
+    if (!result.success) {
+      // Field errors are displayed directly in the form
+      if (result.message) {
+        addToast({
+          title: config.failureTitle,
+          message: result.message,
+          type: "error",
+        });
+      }
+
+      return;
+    }
+
+    const studentName =
+      result.student?.fullName || "Student";
+
+    // Operation completed and saved successfully
+    if (result.persisted === true) {
+      addToast({
+        title: config.successTitle,
+        message:
+          `${studentName} ${config.successMessage}`,
+        type: "success",
+      });
+
+      return;
+    }
+
+    // Operation completed only in the current session
+    addToast({
+      title: config.warningTitle,
+      message:
+        `${studentName} ${config.temporaryMessage}, ` +
+        "but the changes may be lost after refreshing.",
+      type: "warning",
+      duration: 7000,
+    });
+  }
+
+  // Register student
   function handleAddStudent(studentData) {
     const result = addStudent(studentData);
 
-    if (result.success) {
-      addToast({
-        title: "Student Registered",
-        message:
-          `${result.student.fullName} has been registered successfully.`,
-        type: "success",
-      });
-    }
+    notifyStudentOperation(result, "register");
 
     return result;
   }
 
   // Update student
-
   function handleUpdateStudent(
     studentId,
     studentData
@@ -265,45 +330,16 @@ function AppLayout() {
       studentData
     );
 
-    if (result.success) {
-      addToast({
-        title: "Student Updated",
-        message:
-          `${result.student.fullName}'s details have been updated successfully.`,
-        type: "success",
-      });
-    } else if (result.message) {
-      addToast({
-        title: "Update Failed",
-        message: result.message,
-        type: "error",
-      });
-    }
+    notifyStudentOperation(result, "update");
 
     return result;
   }
 
   // Delete student
-
   function handleDeleteStudent(studentId) {
     const result = deleteStudent(studentId);
 
-    if (result.success) {
-      addToast({
-        title: "Student Deleted",
-        message:
-          `${result.student.fullName} has been deleted successfully.`,
-        type: "success",
-      });
-    } else {
-      addToast({
-        title: "Deletion Failed",
-        message:
-          result.message ||
-          "Unable to delete the student record.",
-        type: "error",
-      });
-    }
+    notifyStudentOperation(result, "delete");
 
     return result;
   }
@@ -381,6 +417,7 @@ function AppLayout() {
                   />
                 }
               />
+            <Route path="*" element={<NotFound />} />
             </Routes>
           </PageTransition>
         </main>
@@ -403,3 +440,4 @@ function App() {
 }
 
 export default App;
+

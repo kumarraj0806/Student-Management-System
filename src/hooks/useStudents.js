@@ -1,3 +1,4 @@
+﻿import { generateId } from "../utils/generateId.js";
 
 import { useState } from "react";
 import { loadStudents, saveStudents } from "../utils/storage";
@@ -19,18 +20,31 @@ function useStudents() {
   function persistStudents(updatedStudents) {
     setStudents(updatedStudents);
 
-    // Protect existing data if loading failed
     if (!storageReady) {
-      return;
+      return {
+        persisted: false,
+        storageMessage:
+          "Automatic saving is disabled because stored records could not be loaded.",
+      };
     }
 
     const result = saveStudents(updatedStudents);
 
     if (!result.success) {
       setStorageError(result.message);
-    } else {
-      setStorageError("");
+
+      return {
+        persisted: false,
+        storageMessage: result.message,
+      };
     }
+
+    setStorageError("");
+
+    return {
+      persisted: true,
+      storageMessage: "",
+    };
   }
 
   // Check for duplicate roll numbers and emails
@@ -40,15 +54,15 @@ function useStudents() {
     const rollExists = students.some(
       (student) =>
         student.id !== excludeId &&
-        student.rollNumber.toUpperCase() ===
-          studentData.rollNumber.toUpperCase()
+        student.rollNumber.trim().toUpperCase() ===
+          studentData.rollNumber.trim().toUpperCase()
     );
 
     const emailExists = students.some(
       (student) =>
         student.id !== excludeId &&
-        student.email.toLowerCase() ===
-          studentData.email.toLowerCase()
+        student.email.trim().toLowerCase() ===
+          studentData.email.trim().toLowerCase()
     );
 
     if (rollExists) {
@@ -77,17 +91,18 @@ function useStudents() {
 
     const newStudent = {
       ...studentData,
-      id: crypto.randomUUID(),
+      id: generateId(),
       createdAt: new Date().toISOString(),
     };
 
     const updatedStudents = [newStudent, ...students];
 
-    persistStudents(updatedStudents);
+    const persistence = persistStudents(updatedStudents);
 
     return {
       success: true,
       student: newStudent,
+      ...persistence,
     };
   }
 
@@ -129,11 +144,12 @@ function useStudents() {
       student.id === studentId ? updatedStudent : student
     );
 
-    persistStudents(updatedStudents);
+    const persistence = persistStudents(updatedStudents);
 
     return {
       success: true,
       student: updatedStudent,
+      ...persistence,
     };
   }
 
@@ -154,12 +170,13 @@ function useStudents() {
       (student) => student.id !== studentId
     );
 
-    persistStudents(updatedStudents);
+    const persistence = persistStudents(updatedStudents);
 
     return {
       success: true,
       student: existingStudent,
-      message: `${existingStudent.fullName} has been deleted successfully.`,
+      message: `${existingStudent.fullName} has been deleted from the current session.`,
+      ...persistence,
     };
   }
 
@@ -174,3 +191,4 @@ function useStudents() {
 }
 
 export default useStudents;
+

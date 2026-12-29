@@ -1,7 +1,7 @@
+
 const STORAGE_KEY = "edumanage_students_v1";
 
-// Validate the structure of stored student records
-
+// Validate individual student record structure
 function isValidStudent(student) {
   if (
     !student ||
@@ -26,13 +26,98 @@ function isValidStudent(student) {
     "createdAt",
   ];
 
-  return requiredFields.every(
+  const hasValidFields = requiredFields.every(
     (field) => typeof student[field] === "string"
   );
+
+  if (!hasValidFields) {
+    return false;
+  }
+
+  // All required fields except address must be non-empty
+  const nonEmptyFields = requiredFields.filter(
+    (field) => field !== "address"
+  );
+
+  if (
+    !nonEmptyFields.every(
+      (field) => student[field].trim().length > 0
+    )
+  ) {
+    return false;
+  }
+
+  // Validate academic year and section
+  if (
+    !["1", "2", "3", "4"].includes(student.academicYear) ||
+    !["A", "B", "C", "D"].includes(student.section)
+  ) {
+    return false;
+  }
+
+  // Validate registration timestamp
+  if (Number.isNaN(Date.parse(student.createdAt))) {
+    return false;
+  }
+
+  // Validate optional update timestamp
+  if (
+    student.updatedAt !== undefined &&
+    (
+      typeof student.updatedAt !== "string" ||
+      Number.isNaN(Date.parse(student.updatedAt))
+    )
+  ) {
+    return false;
+  }
+
+  return true;
 }
 
-// Load student records from LocalStorage
+// Validate the complete collection of student records
+function validateStudentRecords(students) {
+  if (!Array.isArray(students)) {
+    throw new Error("Invalid student storage format.");
+  }
 
+  const ids = new Set();
+  const rollNumbers = new Set();
+  const emails = new Set();
+
+  for (const student of students) {
+    if (!isValidStudent(student)) {
+      throw new Error("Invalid student record structure.");
+    }
+
+    const id = student.id.trim();
+
+    const rollNumber = student.rollNumber
+      .trim()
+      .toUpperCase();
+
+    const email = student.email
+      .trim()
+      .toLowerCase();
+
+    if (ids.has(id)) {
+      throw new Error("Duplicate student ID detected.");
+    }
+
+    if (rollNumbers.has(rollNumber)) {
+      throw new Error("Duplicate roll number detected.");
+    }
+
+    if (emails.has(email)) {
+      throw new Error("Duplicate email address detected.");
+    }
+
+    ids.add(id);
+    rollNumbers.add(rollNumber);
+    emails.add(email);
+  }
+}
+
+// Load student records from browser storage
 export function loadStudents() {
   try {
     const storedData = localStorage.getItem(
@@ -48,13 +133,7 @@ export function loadStudents() {
 
     const parsedData = JSON.parse(storedData);
 
-    if (!Array.isArray(parsedData)) {
-      throw new Error("Invalid student storage format.");
-    }
-
-    if (!parsedData.every(isValidStudent)) {
-      throw new Error("Invalid student record structure.");
-    }
+    validateStudentRecords(parsedData);
 
     return {
       success: true,
@@ -75,16 +154,10 @@ export function loadStudents() {
   }
 }
 
-// Save student records to LocalStorage
-
+// Save student records to browser storage
 export function saveStudents(students) {
   try {
-    if (
-      !Array.isArray(students) ||
-      !students.every(isValidStudent)
-    ) {
-      throw new Error("Invalid student records.");
-    }
+    validateStudentRecords(students);
 
     localStorage.setItem(
       STORAGE_KEY,
